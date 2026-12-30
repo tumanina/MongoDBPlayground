@@ -346,7 +346,9 @@ db.pizzerias.createIndex(
 Note: Partial indexes are generally preferred because they provide more control and can replace sparse-index use cases.
 
 
-## Change Streams
+## Features
+
+### Change Streams
 
 Applications can use change streams to subscribe to all data changes on a single collection, a database, or an entire deployment, and immediately react to them. 
 
