@@ -344,3 +344,40 @@ db.pizzerias.createIndex(
 ```
 
 Note: Partial indexes are generally preferred because they provide more control and can replace sparse-index use cases.
+
+
+## Change Streams
+
+Applications can use change streams to subscribe to all data changes on a single collection, a database, or an entire deployment, and immediately react to them. 
+
+Example: follow order changes
+```
+var orders = database.GetCollection<BsonDocument>("orders");
+using var cursor = await orders.WatchAsync();
+Console.WriteLine("Listening for order changes...");
+await cursor.ForEachAsync(change =>
+{
+    if (change.OperationType == ChangeStreamOperationType.Insert)
+    {
+        var order = change.FullDocument;
+        Console.WriteLine(
+            $"New order for pizzeria {order["pizzeriaId"]}: " +
+            $"${order["total"]}");
+    }
+});
+```
+
+After adding order
+```
+orders.insert_one({
+    "pizzeriaId": 101,
+    "customerId": 501,
+    "items": ["Margherita", "Pepperoni"],
+    "total": 35.50,
+    "status": "New"
+})
+```
+
+changes are logged:
+
+<img width="1442" height="195" alt="image" src="https://github.com/user-attachments/assets/16b521e4-cd95-4d0e-a2b1-b21b52875f8a" />
